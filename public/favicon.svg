@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <style>
+    path { fill: #0a1a3d; }
+    @media (prefers-color-scheme: dark) {
+      path { fill: #ffffff; }
+    }
+  </style>
+  <path d="M12 24H35L50 52H57L47 74H37L12 24ZM66 36H88L79 52H57L66 36Z" />
+</svg>
