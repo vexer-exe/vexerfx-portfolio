@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Lenis from 'lenis';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -110,6 +110,15 @@ function PortfolioHome() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [navReady, setNavReady] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const lenisRef = useRef<Lenis | null>(null);
+
+  useEffect(() => {
+    if (modalOpen) {
+      lenisRef.current?.stop();
+    } else {
+      lenisRef.current?.start();
+    }
+  }, [modalOpen]);
 
   useEffect(() => {
     const loaderTimer = window.setTimeout(() => {
@@ -121,6 +130,7 @@ function PortfolioHome() {
       duration: 1.1,
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     lenis.on('scroll', ScrollTrigger.update);
 

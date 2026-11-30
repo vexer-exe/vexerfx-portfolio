@@ -362,11 +362,21 @@ export function ProjectBriefModal({ open, onClose }: ProjectBriefModalProps) {
   const [about, setAbout] = useState('');
 
   useEffect(() => {
+    if (!open) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    document.body.style.overflow = 'hidden';
+    document.documentElement.style.overflow = 'hidden';
+
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && open) onClose();
+      if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
   const toggleNeed = (need: string) => {
@@ -401,11 +411,12 @@ export function ProjectBriefModal({ open, onClose }: ProjectBriefModalProps) {
       aria-modal="true"
       aria-labelledby="brief-modal-title"
       aria-hidden={!open}
+      data-lenis-prevent
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <form className="fs-overlay-card" onSubmit={handleSubmit}>
+      <form className="fs-overlay-card" data-lenis-prevent onSubmit={handleSubmit}>
         <div>
           <h2 id="brief-modal-title" className="small-subheadline">
             Let&apos;s build your next big thing.
