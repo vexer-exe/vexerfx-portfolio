@@ -988,12 +988,12 @@ button {
   width: 30vw;
   min-width: 420px;
   max-width: 520px;
-  max-height: min(82vh, 720px);
+  max-height: 86vh;
   overflow-y: auto;
   overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: thin;
-  scrollbar-color: rgba(var(--fs-blue-rgb), 0.38) transparent;
+  scrollbar-color: rgba(var(--fs-blue-rgb), 0.34) transparent;
   background: #ffffff;
   border-radius: 25px;
   padding: 2.25vw;
@@ -1002,10 +1002,6 @@ button {
   display: flex;
   flex-direction: column;
   gap: 1.1vw;
-}
-
-.fs-overlay-card > * {
-  flex-shrink: 0;
 }
 
 /* Custom Clay Pill Scrollbars (Desktop + Mobile + Modals) */
