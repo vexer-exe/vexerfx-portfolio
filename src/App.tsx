@@ -118,35 +118,37 @@ function PortfolioHome() {
     }, 1250);
 
     const lenis = new Lenis({
-      duration: 1.1,
+      lerp: 0.095,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
     });
 
     lenis.on('scroll', ScrollTrigger.update);
 
-    let rafId = 0;
-    const raf = (time: number) => {
-      lenis.raf(time);
-      rafId = requestAnimationFrame(raf);
+    const tick = (time: number) => {
+      lenis.raf(time * 1000);
     };
-    rafId = requestAnimationFrame(raf);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
 
     const ctx = gsap.context(() => {
       gsap.from('.reveal-hero', {
-        y: 26,
+        y: 24,
         opacity: 0,
-        duration: 0.8,
-        stagger: 0.1,
+        duration: 0.75,
+        stagger: 0.09,
         ease: 'power3.out',
+        force3D: true,
         delay: 1.2,
       });
 
       gsap.utils.toArray<HTMLElement>('.reveal-text').forEach((el) => {
         gsap.from(el, {
-          y: 28,
+          y: 24,
           opacity: 0,
-          duration: 0.75,
+          duration: 0.7,
           ease: 'power3.out',
+          force3D: true,
           scrollTrigger: {
             trigger: el,
             start: 'top 90%',
@@ -157,10 +159,11 @@ function PortfolioHome() {
 
       gsap.utils.toArray<HTMLElement>('.reveal-card').forEach((el) => {
         gsap.from(el, {
-          y: 30,
+          y: 26,
           opacity: 0,
-          duration: 0.8,
+          duration: 0.72,
           ease: 'power3.out',
+          force3D: true,
           scrollTrigger: {
             trigger: el,
             start: 'top 92%',
@@ -172,7 +175,7 @@ function PortfolioHome() {
 
     return () => {
       window.clearTimeout(loaderTimer);
-      cancelAnimationFrame(rafId);
+      gsap.ticker.remove(tick);
       lenis.destroy();
       ctx.revert();
     };
