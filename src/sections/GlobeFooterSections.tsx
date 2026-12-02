@@ -157,6 +157,14 @@ export function FooterSection() {
             >
               GitHub
             </a>
+            <a
+              href="https://www.instagram.com/vexerfx/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="tiny-description hover-line"
+            >
+              Instagram
+            </a>
           </div>
 
           <div className="footer-col">

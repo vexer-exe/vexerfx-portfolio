@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Clock, Copy, Plus, Zap } from 'lucide-react';
+import { Check, Clock, Copy, Github, Instagram, Plus, Zap } from 'lucide-react';
 import { useSiteSettings } from '../lib/siteStore';
 import { BrandMark } from './Icons';
 
@@ -8,9 +8,10 @@ interface ProfileCardProps {
 }
 
 function formatCurrentTime() {
-  return new Date().toLocaleTimeString([], {
+  return new Date().toLocaleTimeString('en-US', {
     hour: 'numeric',
     minute: '2-digit',
+    hour12: true,
   });
 }
 
@@ -71,6 +72,30 @@ export function ProfileCard({ onHireClick }: ProfileCardProps) {
               {copied ? <Check size={16} strokeWidth={2.2} /> : <Copy size={15} strokeWidth={2} />}
               <span>{copied ? 'Copied Email!' : 'Copy Email'}</span>
             </button>
+            <a
+              href="https://www.instagram.com/vexerfx/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-btn"
+              style={{ textDecoration: 'none' }}
+              aria-label="VEXERFX Instagram"
+              title="Instagram @vexerfx"
+            >
+              <Instagram size={16} strokeWidth={2} />
+              <span>Instagram</span>
+            </a>
+            <a
+              href="https://github.com/vexer-exe"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="profile-btn"
+              style={{ textDecoration: 'none' }}
+              aria-label="VEXERFX GitHub"
+              title="GitHub @vexer-exe"
+            >
+              <Github size={16} strokeWidth={2} />
+              <span>GitHub</span>
+            </a>
           </div>
         </div>
 
