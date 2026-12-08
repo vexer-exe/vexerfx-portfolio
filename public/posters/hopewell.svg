@@ -1,0 +1,6 @@
+<svg width="640" height="360" viewBox="0 0 640 360" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="360" fill="#eef3fb"/>
+  <rect x="270" y="130" width="100" height="100" rx="50" fill="#3664ae" fill-opacity="0.15"/>
+  <path d="M295 165L335 180L295 195V165Z" fill="#3664ae"/>
+  <text x="320" y="260" text-anchor="middle" font-family="system-ui, sans-serif" font-size="14" fill="#6b8cbf">Hopewell Community</text>
+</svg>

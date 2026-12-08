@@ -25,6 +25,31 @@ import { FooterSection } from './sections/GlobeFooterSections';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const MOBILE_BREAKPOINT = 768;
+
+function useIsMobile(): boolean {
+  const [isMobile, setIsMobile] = useState(false);
+  useEffect(() => {
+    const check = () => setIsMobile(window.innerWidth <= MOBILE_BREAKPOINT);
+    check();
+    window.addEventListener('resize', check);
+    return () => window.removeEventListener('resize', check);
+  }, []);
+  return isMobile;
+}
+
+function useReducedMotion(): boolean {
+  const [reduced, setReduced] = useState(false);
+  useEffect(() => {
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleChange = (e: MediaQueryListEvent) => setReduced(e.matches);
+    setReduced(mediaQuery.matches);
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, []);
+  return reduced;
+}
+
 function getDeliveryToken() {
   const hash = window.location.hash;
   if (hash.startsWith('#delivery=')) {
@@ -110,6 +135,8 @@ function PortfolioHome() {
   const [loaderDone, setLoaderDone] = useState(false);
   const [navReady, setNavReady] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
+  const isMobile = useIsMobile();
+  const reducedMotion = useReducedMotion();
 
   useEffect(() => {
     const loaderTimer = window.setTimeout(() => {
@@ -117,69 +144,81 @@ function PortfolioHome() {
       setNavReady(true);
     }, 1250);
 
-    const lenis = new Lenis({
-      lerp: 0.095,
-      smoothWheel: true,
-      wheelMultiplier: 0.95,
-    });
+    // Lenis: Only on desktop, respect reduced motion
+    let lenis: Lenis | null = null;
+    if (!isMobile && !reducedMotion) {
+      lenis = new Lenis({
+        lerp: 0.095,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+      });
 
-    lenis.on('scroll', ScrollTrigger.update);
+      lenis.on('scroll', ScrollTrigger.update);
 
-    const tick = (time: number) => {
-      lenis.raf(time * 1000);
-    };
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+      const tick = (time: number) => {
+        lenis!.raf(time * 1000);
+      };
+      gsap.ticker.add(tick);
+      gsap.ticker.lagSmoothing(0);
+    }
 
+    // GSAP Animations: On mobile/reduced-motion, only run hero entrance
+    // On desktop: run all scroll-triggered animations
     const ctx = gsap.context(() => {
+      // Hero entrance - always run (essential)
       gsap.from('.reveal-hero', {
         y: 24,
         opacity: 0,
-        duration: 0.75,
-        stagger: 0.09,
+        duration: reducedMotion ? 0.01 : 0.75,
+        stagger: reducedMotion ? 0 : 0.09,
         ease: 'power3.out',
         force3D: true,
-        delay: 1.2,
+        delay: reducedMotion ? 0 : 1.2,
       });
 
-      gsap.utils.toArray<HTMLElement>('.reveal-text').forEach((el) => {
-        gsap.from(el, {
-          y: 24,
-          opacity: 0,
-          duration: 0.7,
-          ease: 'power3.out',
-          force3D: true,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 90%',
-            once: true,
-          },
+      if (!isMobile && !reducedMotion) {
+        // Scroll-triggered animations - desktop only
+        gsap.utils.toArray<HTMLElement>('.reveal-text').forEach((el) => {
+          gsap.from(el, {
+            y: 24,
+            opacity: 0,
+            duration: 0.7,
+            ease: 'power3.out',
+            force3D: true,
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 90%',
+              once: true,
+            },
+          });
         });
-      });
 
-      gsap.utils.toArray<HTMLElement>('.reveal-card').forEach((el) => {
-        gsap.from(el, {
-          y: 26,
-          opacity: 0,
-          duration: 0.72,
-          ease: 'power3.out',
-          force3D: true,
-          scrollTrigger: {
-            trigger: el,
-            start: 'top 92%',
-            once: true,
-          },
+        gsap.utils.toArray<HTMLElement>('.reveal-card').forEach((el) => {
+          gsap.from(el, {
+            y: 26,
+            opacity: 0,
+            duration: 0.72,
+            ease: 'power3.out',
+            force3D: true,
+            scrollTrigger: {
+              trigger: el,
+              start: 'top 92%',
+              once: true,
+            },
+          });
         });
-      });
+      }
     });
 
     return () => {
       window.clearTimeout(loaderTimer);
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      if (!isMobile && !reducedMotion) {
+        gsap.ticker.remove((time: number) => lenis?.raf(time * 1000));
+      }
+      lenis?.destroy();
       ctx.revert();
     };
-  }, []);
+  }, [isMobile, reducedMotion]);
 
   return (
     <>
